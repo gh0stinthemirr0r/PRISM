@@ -1,0 +1,87 @@
+[workspace]
+resolver = "2"
+members = ["crates/*", "apps/desktop"]
+# Plain `cargo test` and `cargo build` leave the desktop app out: it needs the built interface.
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.94"
+license = "MIT"
+authors = ["Aaron Stovall"]
+repository = "https://github.com/gh0stinthemirr0r/PRISM"
+publish = false
+
+[workspace.dependencies]
+prism-core = { path = "crates/prism-core" }
+prism-engine = { path = "crates/prism-engine" }
+prism-lab = { path = "crates/prism-lab" }
+
+anyhow = "1"
+aes-gcm = "0.11"
+argon2 = "0.6"
+axum = "0.8"
+axum-server = { version = "0.9", features = ["tls-rustls-no-provider"] }
+base64 = "0.23"
+clap = { version = "4", features = ["derive"] }
+croner = { version = "5", default-features = false, features = ["std", "jiff"] }
+csv = "1"
+ed25519-dalek = { version = "3", features = ["rand_core"] }
+flate2 = "1"
+futures-util = "0.3"
+hex = "0.4"
+jiff = { version = "1.1", features = ["serde"] }
+keyring = "4"
+proptest = "1"
+rand = "0.10"
+rcgen = "0.14"
+regex = "1"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider", "http2"] }
+rusqlite = { version = "0.44", features = ["bundled", "jiff"] }
+rfd = { version = "0.18", default-features = false }
+russh = "0.66"
+rpassword = "7"
+rust_xlsxwriter = "0.107"
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12", "prefer-post-quantum"] }
+rustls-platform-verifier = "0.7"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serialport = "4"
+sha2 = "0.11"
+similar = "3"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io"] }
+tower-http = { version = "0.7", features = ["fs"] }
+tracing = "0.1"
+tracing-appender = "0.2.6"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+ts-rs = { version = "12", features = ["serde-json-impl", "no-serde-warnings"] }
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+whoami = "2"
+x509-parser = "0.18"
+zeroize = { version = "1", features = ["derive"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+opt-level = 1
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

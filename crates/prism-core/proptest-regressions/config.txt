@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc ceb09944a08ed637a1f116df73a586153bf2cf243873a54ebbf95a238fd94f7c # shrinks to a = Config { os: IosXe, nodes: [Node { text: "no ip http server", children: [], verbatim: false }] }, b = Config { os: IosXe, nodes: [] }

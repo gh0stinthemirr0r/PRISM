@@ -1,0 +1,464 @@
+# Planted faults
+#
+# Each entry switches off one rule that protects somebody. `npm run faults` builds the engine with
+# all of them, one switch for each, and runs the tests once for every entry. A test has to fail.
+# If none does, the rule has no test.
+#
+#   name: What goes wrong.
+#   in <file>, noticed by <tests> <words>
+#   - a line that goes away
+#   + a line that is added. FAULT is true while this entry is tried
+#     a line that stays, to find the place
+#
+# Lines are compared without the space around them, and have to fit exactly one place in the file.
+# Tests are `core` and `engine`, the unit tests of the two crates, and `it`, the ones in
+# crates/prism-engine/tests. Only those run whose name contains one of the words, or all without any.
+
+
+## Planning
+
+forbidden: A command that PRISM must never send is planned.
+in crates/prism-core/src/change.rs, noticed by core change::
+- if let Some(why) = forbidden(c, req.os) {
++ if let Some(why) = forbidden(c, req.os).filter(|_| !FAULT) {
+
+short-forms: A forbidden command gets through when it is shortened.
+in crates/prism-core/src/change.rs, noticed by core change::
+- || w.len() >= shortest && part.starts_with(w.as_str())
++ || !FAULT && w.len() >= shortest && part.starts_with(w.as_str())
+
+control-characters: A command with characters that nobody can see is planned.
+in crates/prism-core/src/change.rs, noticed by core change::
+- if command.chars().any(|c| c.is_control()) {
++ if !FAULT && command.chars().any(|c| c.is_control()) {
+
+severed: A plan takes away the way by which PRISM reaches the switch.
+in crates/prism-core/src/change.rs, noticed by core change::
+- plan.blockers.extend(severed(req, &after));
++ if !FAULT { plan.blockers.extend(severed(req, &after)); }
+
+absent: A plan names a port that the switch does not have.
+in crates/prism-core/src/change.rs, noticed by core change::
+- plan.blockers.extend(absent(req, &after));
++ if !FAULT { plan.blockers.extend(absent(req, &after)); }
+
+no-way-back: A change that cannot be undone is planned.
+in crates/prism-core/src/change.rs, noticed by core
+- Err(reasons) => plan.blockers.extend(reasons),
++ Err(reasons) => if !FAULT { plan.blockers.extend(reasons) },
+
+astray: A way back that does not lead back is accepted.
+in crates/prism-core/src/change.rs, noticed by core
+- if astray.is_empty() { Ok(commands) } else { Err(astray) }
++ if astray.is_empty() || FAULT { Ok(commands) } else { Err(astray) }
+
+review-skipped: Ports that a person has to look at first are planned without being asked for.
+in crates/prism-core/src/change.rs, noticed by core change::
+- && !req.options.include_review
++ && !req.options.include_review && !FAULT
+
+blocked-port: A port that must not be taken back is planned.
+in crates/prism-core/src/change.rs, noticed by core change::
+- if let Some(g) = t.guards.iter().find(|g| g.level == GuardLevel::Block) {
++ if let Some(g) = t.guards.iter().find(|g| g.level == GuardLevel::Block).filter(|_| !FAULT) {
+
+plain-password: A password is planned that the switch will show in another form.
+in crates/prism-core/src/change.rs, noticed by core change::
+- } else if redact::is_plain_password(c) {
++ } else if redact::is_plain_password(c) && !FAULT {
+
+hidden-user: A line is planned that the switch never shows, so that nobody can check it.
+in crates/prism-core/src/change.rs, noticed by core change::
+- ["snmp-server", "user", ..] if os != OsFamily::NxOs => Some(
++ ["snmp-server", "user", ..] if os != OsFamily::NxOs && !FAULT => Some(
+
+no-feature: A feature is removed together with everything that was configured for it.
+in crates/prism-core/src/change.rs, noticed by core change::
+- ["no", "feature", name, ..] if !BARE_FEATURES.contains(&name) => {
++ ["no", "feature", name, ..] if !BARE_FEATURES.contains(&name) && !FAULT => {
+
+too-long: A line is planned that is too long for a switch.
+in crates/prism-core/src/change.rs, noticed by core change::
+- for c in commands.iter().filter(|c| c.trim().len() > config::LONGEST) {
++ for c in commands.iter().filter(|c| c.trim().len() > config::LONGEST && !FAULT) {
+
+vtp-risk: Nobody is told that a VLAN can spread to other switches.
+in crates/prism-core/src/change.rs, noticed by core change::
+- if req.os != OsFamily::NxOs && !alone && subjects.iter().any(vlan) {
++ if !FAULT && req.os != OsFamily::NxOs && !alone && subjects.iter().any(vlan) {
+
+
+## Approval
+
+blockers: A plan that PRISM has refused is carried out.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if let Some(b) = d.plan.blockers.first() {
++ if let Some(b) = d.plan.blockers.first().filter(|_| !FAULT) {
+
+altered-plan: A plan that was edited afterwards is carried out.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if hash_of(&plan.body)? != plan.body.hash {
++ if !FAULT && hash_of(&plan.body)? != plan.body.hash {
+
+unsigned-real: A change to real switches is approved without a signature.
+in crates/prism-engine/src/change.rs, noticed by it change
+- _ if plan.body.lab => Ok(()),
++ _ if plan.body.lab || FAULT => Ok(()),
+
+approval-signature: An approval with a wrong signature counts.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if !verify_signature(key, message.as_bytes(), signature) {
++ if !FAULT && !verify_signature(key, message.as_bytes(), signature) {
+
+approval-expiry: An approval that has expired counts.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if a.expires_at <= Moment::now() {
++ if !FAULT && a.expires_at <= Moment::now() {
+
+self-approval: People approve their own plans.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if name.eq_ignore_ascii_case(&plan.body.created_by)
+- || name.eq_ignore_ascii_case(&self.actor)
++ if !FAULT && (name.eq_ignore_ascii_case(&plan.body.created_by)
++ || name.eq_ignore_ascii_case(&self.actor))
+
+other-plan: An approval for another plan counts.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if code.plan != plan.id || code.hash != plan.body.hash {
++ if !FAULT && (code.plan != plan.id || code.hash != plan.body.hash) {
+
+live-switch: Real switches are changed although that is switched off.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if !plan.body.lab && self.live()?.is_none() {
++ if !FAULT && !plan.body.lab && self.live()?.is_none() {
+
+window-early: A change starts before its maintenance window.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if now < w.from {
++ if !FAULT && now < w.from {
+
+window-late: A change starts after its maintenance window.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if now >= w.until {
++ if !FAULT && now >= w.until {
+
+other-device: A plan is carried out on another switch than the one it was made for.
+in crates/prism-engine/src/change.rs, noticed by it change
+- if !same || device.address != d.address {
++ if !FAULT && (!same || device.address != d.address) {
+
+
+## Carrying out
+
+same-device-twice: Two plans change the same switch at the same time.
+in crates/prism-engine/src/execute.rs, noticed by it change
+- for other in others {
++ for other in others.into_iter().filter(|_| !FAULT) {
+
+drift-check: A switch that has changed since the plan was made is changed anyway.
+in crates/prism-engine/src/execute.rs, noticed by it change
+- if fresh.commands == device.plan.commands
++ if FAULT || fresh.commands == device.plan.commands
+
+ignore-refusal: A command that the switch refuses counts as accepted.
+in crates/prism-engine/src/execute.rs, noticed by it change
++ Err(_) if FAULT => { cli.leave_config().await?; Ok(((), String::new())) }
+  Err(r) => Err(refused_error(&r)),
+
+keep-going: After a failure, PRISM goes on with the other switches.
+in crates/prism-engine/src/execute.rs, noticed by it change
+- if result.is_err() {
++ if result.is_err() && !FAULT {
+
+verify-config: A change counts as verified although nobody compared the configuration.
+in crates/prism-engine/src/execute.rs, noticed by it change
++ Some(_) if FAULT => vec![],
+  Some(text) => change::verify(&device.plan.diff, &Config::parse(&text, target.os)),
+
+still-up: A port that should be off but has a link counts as switched off.
+in crates/prism-engine/src/execute.rs, noticed by engine execute::
+- let up = still_up(plan, capture).into_iter().map(|n| format!("{} is still up", n.short()));
++ let up = still_up(plan, capture).into_iter().filter(|_| !FAULT).map(|n| format!("{} is still up", n.short()));
+
+lost-links: Nobody notices that a change took away a link.
+in crates/prism-engine/src/execute.rs, noticed by it change
++ if FAULT { return up.collect(); }
+  up.chain(lost).collect()
+
+put-back-nothing: A failed change counts as put back although nothing was done.
+in crates/prism-engine/src/execute.rs, noticed by it change
++ if FAULT { return Ok("done".into()); }
+  cli.regain().await?;
+
+links-after-rollback: Nobody is told that a link is still gone after putting back.
+in crates/prism-engine/src/execute.rs, noticed by it change
+- for name in lost_links(links, &capture) {
++ for name in lost_links(links, &capture).into_iter().filter(|_| !FAULT) {
+
+never-save: A verified change is gone after the next restart of the switch.
+in crates/prism-engine/src/execute.rs, noticed by it change
+- if self.settings().changes.save_after_verify {
++ if !FAULT && self.settings().changes.save_after_verify {
+
+stale-running: A change that was interrupted by a crash seems to run forever.
+in crates/prism-engine/src/execute.rs, noticed by it change
+  pub(crate) fn close_stale_plans(&self) -> Result<()> {
++ if FAULT { return Ok(()); }
+
+evidence-secrets: An evidence file contains passwords.
+in crates/prism-engine/src/change.rs, noticed by it change
+  fn redact_body(body: &mut PlanBody) {
++ if FAULT { return; }
+
+run-on-paper: A rehearsal passes although the copy does not show what was planned.
+in crates/prism-engine/src/execute.rs, noticed by engine execute::, it change
+- let missing = change::verify(&device.plan.diff, &after);
++ let missing = if FAULT { vec![] } else { change::verify(&device.plan.diff, &after) };
+
+rehearsal-back: A rehearsal passes although the way back leaves something behind.
+in crates/prism-engine/src/execute.rs, noticed by engine execute::
+- if !left.is_empty() {
++ if !left.is_empty() && !FAULT {
+
+
+## Ports that can be taken back
+
+guard-link: A port with a link is offered.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- if p.status == PortStatus::Connected {
++ if p.status == PortStatus::Connected && !FAULT {
+  add("link-up", GuardLevel::Block, "The port has a link right now".into());
+
+guard-neighbor: A port that leads to another device is offered.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- if let Some(n) = p.neighbors.first() {
++ if let Some(n) = p.neighbors.first().filter(|_| !FAULT) {
+
+guard-root: A port that leads to the root of the spanning tree is offered.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- if p.stp_root {
++ if p.stp_root && !FAULT {
+  add("stp-root", GuardLevel::Block, "Leads to the spanning-tree root".into());
+
+guard-session: A port on which somebody is signed in is offered.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- if p.sessions.iter().any(|s| s.authorized) {
++ if p.sessions.iter().any(|s| s.authorized) && !FAULT {
+
+guard-poe: A port that supplies power is offered.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- if let Some(poe) = p.poe.as_ref().filter(|x| x.state == PoeState::Delivering) {
++ if let Some(poe) = p.poe.as_ref().filter(|x| x.state == PoeState::Delivering && !FAULT) {
+
+guard-exception: A port with an exception is offered.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- if let Some(reason) = cx.exception {
++ if let Some(reason) = cx.exception.filter(|_| !FAULT) {
+
+guard-stale: A port is offered on the evidence of an old reading.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- if age_hours > f64::from(cx.policy.stale_after_hours) {
++ if age_hours > f64::from(cx.policy.stale_after_hours) && !FAULT {
+
+guard-coverage: A port is offered although a part of the evidence is missing.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- if !unseen.is_empty() {
++ if !unseen.is_empty() && !FAULT {
+
+no-evidence-ready: A port that PRISM knows nothing about is offered.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- None => Reclaim::Review,
++ None => if FAULT { Reclaim::Ready } else { Reclaim::Review },
+
+too-soon: A port is offered before it was idle for long enough.
+in crates/prism-core/src/analysis.rs, noticed by core analysis::
+- Some(d) if d < f64::from(policy.min_idle_days) => Reclaim::Waiting,
++ Some(d) if d < f64::from(policy.min_idle_days) && !FAULT => Reclaim::Waiting,
+
+
+## What a configuration means
+
+default-shown: A default that the switch leaves out counts as missing.
+in crates/prism-core/src/config/meaning.rs, noticed by it change::
+  pub(super) fn is_neutral(line: &str, os: OsFamily) -> bool {
++ if FAULT { return false; }
+
+one-spelling: The same line in another spelling counts as a difference.
+in crates/prism-core/src/config/meaning.rs, noticed by it change::
+  pub(super) fn plain(line: &str) -> Cow<'_, str> {
++ if FAULT { return Cow::Borrowed(line); }
+
+level-kept: A user who should lose a privilege level keeps it.
+in crates/prism-core/src/config/meaning.rs, noticed by core config::
+- match was.is_some_and(|u| u.privilege.is_some()) {
++ match was.is_some_and(|u| u.privilege.is_some()) && !FAULT {
+
+vlans-lost: VLANs that the switch keeps in another file count as missing.
+in crates/prism-core/src/snapshot.rs, noticed by core snapshot::
+- if vlans.is_empty() || !leaves_out_vlans(config, os) {
++ if vlans.is_empty() || !leaves_out_vlans(config, os) || FAULT {
+
+vlans-forgotten: VLANs that could not be read this time count as gone.
+in crates/prism-engine/src/collect.rs, noticed by engine execute::
+- if capture.misses_vlans(os)
++ if !FAULT && capture.misses_vlans(os)
+
+
+## Connections
+
+host-key: A switch with another host key is trusted.
+in crates/prism-engine/src/ssh.rs, noticed by engine ssh::
+- Some(known) if known == fingerprint => Ok(()),
++ Some(known) if known == fingerprint || FAULT => Ok(()),
+
+brake: A password that switches reject is tried on all of them.
+in crates/prism-engine/src/brake.rs, noticed by engine brake::, it lab::a_wrong
+- if login.rejected.fetch_add(1, Ordering::AcqRel) + 1 == ENOUGH {
++ if login.rejected.fetch_add(1, Ordering::AcqRel) + 1 == ENOUGH && !FAULT {
+
+brake-memory: A schedule goes on using a login that was rejected.
+in crates/prism-engine/src/brake.rs, noticed by it lab::a_wrong
+- if !self.by_hand && lock(self.stopped).contains(&credential) {
++ if !self.by_hand && !FAULT && lock(self.stopped).contains(&credential) {
+
+typed-twice: PRISM answers every question of a login with the password.
+in crates/prism-engine/src/ssh.rs, noticed by engine ssh::
++ _ if FAULT => Ok(login.password.to_string()),
+  None if p.echo => Ok(login.username.clone()),
+
+yes-to-all: PRISM confirms questions that it does not know.
+in crates/prism-engine/src/ssh.rs, noticed by engine ssh::
+- } else if self.sure.take_if(|q| last.trim_end().ends_with(*q)).is_some() {
++ } else if self.sure.take_if(|q| last.trim_end().ends_with(*q)).is_some() || FAULT && QUESTION.is_match(&last) {
+
+sure-for-long: A confirmation that was meant for one command counts for later ones.
+in crates/prism-engine/src/ssh.rs, noticed by engine ssh::
+- self.sure = None;
++ if !FAULT { self.sure = None; }
+
+
+## Certificates
+
+pin-forever: A certificate that nobody vouches for is trusted without end.
+in crates/prism-engine/src/tls.rs, noticed by engine trust, it trust
+- if until.is_none_or(|u| u <= Moment::now()) {
++ if !FAULT && until.is_none_or(|u| u <= Moment::now()) {
+
+pin-uncapped: Such a certificate can be trusted for longer than a year.
+in crates/prism-engine/src/tls.rs, noticed by engine trust, it trust
+- Self::Pinned { sha256, until: Some(until.map_or(latest, |u| u.min(latest))) }
++ Self::Pinned { sha256, until: Some(until.map_or(latest, |u| if FAULT { u } else { u.min(latest) })) }
+
+pin-as-asked: The same, for a source that is saved.
+in crates/prism-engine/src/inventory.rs, noticed by it trust
+- let policy = input.tls.bounded();
++ let policy = if FAULT { input.tls } else { input.tls.bounded() };
+
+pin-unannounced: Nobody is told that the trust ends soon.
+in crates/prism-engine/src/tls.rs, noticed by engine prism_asks, it trust
+- (until - ASK <= now).then_some(until)
++ (!FAULT && until - ASK <= now).then_some(until)
+
+lab-asked: People have to compare the certificate of a simulated controller.
+in crates/prism-engine/src/inventory.rs, noticed by it trust
+- confirm_by: if lab { None } else { tls.confirm_by(now) },
++ confirm_by: if lab && !FAULT { None } else { tls.confirm_by(now) },
+
+source-silent: Nobody is told that a source can no longer be synchronized.
+in crates/prism-engine/src/details.rs, noticed by it trust
+- o.attention.extend(self.sources()?.iter().filter_map(|s| concern(s, now)));
++ if !FAULT { o.attention.extend(self.sources()?.iter().filter_map(|s| concern(s, now))); }
+
+
+## The data on this computer
+
+locked-dispatch: A locked PRISM answers.
+in crates/prism-engine/src/rpc.rs, noticed by engine rpc::
+- if engine.vault.is_locked() {
++ if engine.vault.is_locked() && !FAULT {
+
+locked-events: A locked PRISM tells what is happening.
+in crates/prism-engine/src/rpc.rs, noticed by engine rpc::
+- matches!(event, Event::Lock { .. }) || !engine.vault.is_locked()
++ FAULT || matches!(event, Event::Lock { .. }) || !engine.vault.is_locked()
+
+guessing: Passphrases can be guessed without a pause.
+in crates/prism-engine/src/vault.rs, noticed by engine vault::
+- if s.failures >= 3 {
++ if s.failures >= 3 && !FAULT {
+
+two-at-once: Two PRISMs use the same data.
+in crates/prism-engine/src/lib.rs, noticed by engine, it
++ Err(TryLockError::WouldBlock) if FAULT => {}
+  Err(TryLockError::WouldBlock) => {
+
+lock-first: What a throwaway session could not delete stays forever.
+in crates/prism-engine/src/lib.rs, noticed by engine thrown_away
+- if entry.file_name() == "prism.lock" {
++ if entry.file_name() == "prism.lock" && !FAULT {
+
+
+## Audit log
+
+audit-contents: An edited entry passes.
+in crates/prism-engine/src/audit.rs, noticed by engine audit::
+- } else if digest(seq, &at, &actor, &action, &subject, &detail, &prev) != hash {
++ } else if !FAULT && digest(seq, &at, &actor, &action, &subject, &detail, &prev) != hash {
+
+audit-chain: An entry that does not follow the one before it passes.
+in crates/prism-engine/src/audit.rs, noticed by engine audit::
+- } else if stored_prev != prev {
++ } else if stored_prev != prev && !FAULT {
+
+audit-gap: Nobody notices that entries are missing in the middle.
+in crates/prism-engine/src/audit.rs, noticed by engine audit::
+- let problem = if seq != expected {
++ let problem = if seq != expected && !FAULT {
+
+audit-end: Nobody notices that entries are missing at the end.
+in crates/prism-engine/src/audit.rs, noticed by engine audit::
+- if newest >= expected {
++ if newest >= expected && !FAULT {
+
+audit-signature: A wrong signature passes.
+in crates/prism-engine/src/audit.rs, noticed by engine audit::
+- .is_some_and(|s| !verify_signature(&public_key, hash.as_bytes(), s))
++ .is_some_and(|s| !FAULT && !verify_signature(&public_key, hash.as_bytes(), s))
+
+
+## Backup
+
+backup-owner: A backup can be made without the passphrase that protects the data.
+in crates/prism-engine/src/vault.rs, noticed by it backup
+- if self.has_passphrase()? {
++ if self.has_passphrase()? && !FAULT {
+
+backup-live: The permission to change real switches comes back with a backup.
+in crates/prism-engine/src/backup.rs, noticed by it backup
+- c.execute("DELETE FROM meta WHERE key IN ('vault', ?1)", [crate::change::LIVE])?;
++ if !FAULT { c.execute("DELETE FROM meta WHERE key IN ('vault', ?1)", [crate::change::LIVE])?; }
+
+backup-cut: A backup that was cut short is accepted.
+in crates/prism-engine/src/backup.rs, noticed by it backup
++ let last = last || FAULT;
+  let mark = prism_core::sha256_hex(header.as_bytes());
+
+backup-order: A backup whose parts were exchanged is accepted.
+in crates/prism-engine/src/backup.rs, noticed by it backup
++ let index = if FAULT { 0 } else { index };
+  format!("backup:{mark}:{index}:{}", if last { "last" } else { "more" })
+
+backup-header: A backup with an edited beginning is accepted.
+in crates/prism-engine/src/backup.rs, noticed by it backup
++ let mark = if FAULT { String::new() } else { mark };
+  format!("backup:{mark}:{index}:{}", if last { "last" } else { "more" })
+
+backup-running: A backup is restored below an open PRISM.
+in crates/prism-engine/src/backup.rs, noticed by it backup
+- let _folder = claim(&options.dir)?;
++ let _folder = if FAULT { None } else { Some(claim(&options.dir)?) };
+
+backup-aside: What was there before is lost when a backup is restored.
+in crates/prism-engine/src/backup.rs, noticed by it backup
+- if !data.exists() {
++ if !data.exists() || FAULT {

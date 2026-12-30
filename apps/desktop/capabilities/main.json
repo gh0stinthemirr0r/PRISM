@@ -1,0 +1,26 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "main",
+	"description": "What the interface may do outside its window. Everything else goes through the engine, which checks it.",
+	"windows": ["main"],
+	"permissions": [
+		"allow-rpc",
+		"allow-listen",
+		"allow-save-export",
+		"allow-save-backup",
+		"allow-restore-backup",
+		"clipboard-manager:allow-read-text",
+		"clipboard-manager:allow-write-text",
+		{
+			"identifier": "opener:allow-open-url",
+			"allow": [
+				{
+					"url": "https://*"
+				},
+				{
+					"url": "http://*"
+				}
+			]
+		}
+	]
+}

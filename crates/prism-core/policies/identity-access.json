@@ -1,0 +1,131 @@
+{
+  "id": "identity-access",
+  "name": "Identity access",
+  "version": "2.0",
+  "description": "802.1X with MAB fallback on every access port, enforced by ISE. Accepts both the IBNS 2.0 and the older authentication syntax.",
+  "rules": [
+    {
+      "id": "identity-port-control",
+      "title": "Port waits for authentication",
+      "severity": "critical",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "any", "checks": [
+        { "kind": "line", "line": "access-session port-control auto" },
+        { "kind": "line", "line": "authentication port-control auto" }
+      ] },
+      "rationale": "Without port-control auto the port forwards traffic for any device that is plugged in.",
+      "fix": ["access-session port-control auto"],
+      "references": ["NIST 800-53 IA-3"]
+    },
+    {
+      "id": "identity-dot1x",
+      "title": "802.1X authenticator is on",
+      "severity": "high",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "line", "line": "dot1x pae authenticator" },
+      "rationale": "The switch only offers 802.1X when it acts as the authenticator.",
+      "fix": ["dot1x pae authenticator"],
+      "references": ["NIST 800-53 IA-3", "IEEE 802.1X"]
+    },
+    {
+      "id": "identity-mab",
+      "title": "MAB fallback is on",
+      "severity": "medium",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "any", "checks": [
+        { "kind": "line", "line": "mab" },
+        { "kind": "line", "line": "mab eap" }
+      ] },
+      "rationale": "Printers, cameras and phones without a supplicant can only be identified by MAC address.",
+      "fix": ["mab"],
+      "references": ["NIST 800-53 IA-3"]
+    },
+    {
+      "id": "identity-closed",
+      "title": "Closed mode",
+      "severity": "high",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "any", "checks": [
+        { "kind": "line", "line": "access-session closed" },
+        { "kind": "all", "checks": [
+          { "kind": "line", "line": "authentication port-control auto" },
+          { "kind": "absent", "pattern": "^authentication open$" }
+        ] }
+      ] },
+      "rationale": "In open mode an endpoint has network access before it has authenticated.",
+      "fix": ["access-session closed"],
+      "references": ["NIST 800-53 AC-3"]
+    },
+    {
+      "id": "identity-host-mode",
+      "title": "One data and one voice endpoint",
+      "severity": "medium",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "any", "checks": [
+        { "kind": "line", "line": "access-session host-mode multi-domain" },
+        { "kind": "line", "line": "authentication host-mode multi-domain" }
+      ] },
+      "rationale": "Multi-domain mode stops a second device from riding on the first one's authentication.",
+      "fix": ["access-session host-mode multi-domain"],
+      "references": ["NIST 800-53 IA-3"]
+    },
+    {
+      "id": "identity-reauth",
+      "title": "Periodic re-authentication",
+      "severity": "medium",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "line", "line": "authentication periodic" },
+      "rationale": "Re-authentication lets a change of policy or a revoked device take effect.",
+      "fix": ["authentication periodic"],
+      "references": ["NIST 800-53 IA-11"]
+    },
+    {
+      "id": "identity-reauth-timer",
+      "title": "ISE sets the re-authentication timer",
+      "severity": "low",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "line", "line": "authentication timer reauthenticate server" },
+      "rationale": "Taking the timer from ISE keeps one policy for the whole site.",
+      "fix": ["authentication timer reauthenticate server"],
+      "references": ["NIST 800-53 IA-11"]
+    },
+    {
+      "id": "identity-tx-period",
+      "title": "Fast fallback from 802.1X to MAB",
+      "severity": "low",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "line", "line": "dot1x timeout tx-period 10" },
+      "rationale": "The default timer is long enough for DHCP to give up on devices that need MAB.",
+      "fix": ["dot1x timeout tx-period 10"],
+      "references": []
+    },
+    {
+      "id": "identity-policy",
+      "title": "ISE control policy is attached",
+      "severity": "high",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "matches", "pattern": "^service-policy type control subscriber \\S+", "label": "service-policy type control subscriber <policy>" },
+      "rationale": "The subscriber policy decides what happens when authentication succeeds, fails or cannot reach ISE.",
+      "fix": ["service-policy type control subscriber {{identity_policy}}"],
+      "references": ["NIST 800-53 AC-3"]
+    }
+  ]
+}

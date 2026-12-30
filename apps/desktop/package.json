@@ -1,0 +1,14 @@
+{
+	"name": "prism-desktop",
+	"version": "2.0.0",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"scripts": {
+		"dev": "tauri dev",
+		"build": "node bundle.mjs"
+	},
+	"devDependencies": {
+		"@tauri-apps/cli": "~2.13.1"
+	}
+}

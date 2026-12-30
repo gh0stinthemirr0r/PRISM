@@ -1,0 +1,98 @@
+{
+  "id": "exposure",
+  "name": "Exposure",
+  "version": "2.0",
+  "description": "Settings that attackers look for first: services with a history of exploitation, default credentials and reversible passwords.",
+  "rules": [
+    {
+      "id": "smart-install",
+      "title": "Smart Install is off",
+      "severity": "critical",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "line", "line": "no vstack" },
+      "rationale": "The Smart Install client accepts unauthenticated commands. It has been used widely to steal configurations. Releases without the feature reject the command, and can be excepted.",
+      "fix": ["no vstack"],
+      "references": ["CVE-2018-0171", "NIST 800-53 CM-7"]
+    },
+    {
+      "id": "http-server",
+      "title": "Plain HTTP management is off",
+      "severity": "high",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "line", "line": "no ip http server" },
+      "rationale": "The web interface over HTTP exposes credentials and has been a route to full device compromise.",
+      "fix": ["no ip http server"],
+      "references": ["CVE-2023-20198", "NIST 800-53 SC-8"]
+    },
+    {
+      "id": "https-restricted",
+      "title": "HTTPS management is off or limited by source",
+      "severity": "high",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "any", "checks": [
+        { "kind": "line", "line": "no ip http secure-server" },
+        { "kind": "matches", "pattern": "^ip http access-class", "label": "ip http access-class <acl>" },
+        { "kind": "absent", "pattern": "^ip http (secure-)?server$" }
+      ] },
+      "rationale": "RESTCONF and the web interface share this server. If you need it, only management networks should reach it.",
+      "fix": [],
+      "references": ["CVE-2023-20198", "NIST 800-53 SC-7"]
+    },
+    {
+      "id": "snmp-default-community",
+      "title": "No default SNMP communities",
+      "severity": "critical",
+      "scope": "device",
+      "check": { "kind": "absent", "pattern": "^snmp-server community (public|private|cisco)\\b" },
+      "rationale": "These are the first values any scanner tries.",
+      "fix": [],
+      "references": ["NIST 800-53 IA-5"]
+    },
+    {
+      "id": "snmp-write-community",
+      "title": "No writable SNMP communities",
+      "severity": "critical",
+      "scope": "device",
+      "check": { "kind": "absent", "pattern": "^snmp-server community \\S+ (view \\S+ )?rw\\b|^snmp-server community \\S+ group network-admin" },
+      "rationale": "A write community is a clear-text password that can change the configuration.",
+      "fix": [],
+      "references": ["NIST 800-53 AC-3"]
+    },
+    {
+      "id": "reversible-user-passwords",
+      "title": "User passwords cannot be reversed",
+      "severity": "high",
+      "scope": "device",
+      "check": { "kind": "absent", "pattern": "^username \\S+ (privilege \\d+ )?password (0|7) |^username \\S+ (privilege \\d+ )?password [^ 0-9]\\S*$" },
+      "rationale": "Type 7 passwords can be decoded in a browser. Use a secret with a type 8 or 9 hash.",
+      "fix": [],
+      "references": ["NIST 800-53 IA-5"]
+    },
+    {
+      "id": "weak-secret-hash",
+      "title": "Secrets use a strong hash",
+      "severity": "medium",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "when": { "kind": "matches", "pattern": "^(username \\S+ .*|enable )secret" },
+      "check": { "kind": "absent", "pattern": "^(username \\S+ .*|enable )secret [45] " },
+      "rationale": "Type 5 is salted MD5 and type 4 is unsalted; both fall to a modern GPU. Prefer type 8 or 9.",
+      "fix": [],
+      "references": ["NIST 800-53 IA-5"]
+    },
+    {
+      "id": "no-pad",
+      "title": "PAD service is off",
+      "severity": "low",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "line", "line": "no service pad" },
+      "rationale": "An X.25 leftover that no access switch needs.",
+      "fix": ["no service pad"],
+      "references": ["NIST 800-53 CM-7"]
+    }
+  ]
+}

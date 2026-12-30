@@ -1,0 +1,12 @@
+{
+	"build": {
+		"beforeBuildCommand": null
+	},
+	"bundle": {
+		"resources": {
+			"../../target/release/prism": "bin/prism",
+			"../../target/release/THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+			"../../ui/build/": "bin/ui/"
+		}
+	}
+}

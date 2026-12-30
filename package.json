@@ -1,0 +1,28 @@
+{
+	"name": "prism",
+	"version": "2.0.0",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"engines": {
+		"node": ">=22.17"
+	},
+	"workspaces": [
+		"ui",
+		"e2e",
+		"apps/desktop"
+	],
+	"scripts": {
+		"dev": "npm run dev -w ui",
+		"build": "npm run build -w ui",
+		"check": "npm run check -w ui && npm run check -w e2e",
+		"lint": "npm run lint -w ui && prettier --check e2e apps/desktop tools",
+		"test": "npm run test -w ui",
+		"types": "cargo run -q -p prism-cli -- types ui/src/lib/api/types.ts",
+		"serve": "cargo run -p prism-cli -- serve --lab --throwaway --ui ui/build",
+		"e2e": "npm run test -w e2e",
+		"faults": "node tools/faults.mjs",
+		"desktop": "npm run dev -w prism-desktop",
+		"bundle": "npm run build -w prism-desktop"
+	}
+}

@@ -1,0 +1,29 @@
+[package]
+name = "prism-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hex.workspace = true
+jiff.workspace = true
+regex.workspace = true
+rusqlite = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+similar.workspace = true
+thiserror.workspace = true
+ts-rs.workspace = true
+
+[features]
+# Lets a database keep the types of this crate. The engine turns it on.
+sqlite = ["dep:rusqlite"]
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 734df9d972ec104148b6489632cf32fdc8f51db6c48f5c4ca0f7bd4f044a8682 # shrinks to text = "int gi1/0/1\nswitchport trunk allowed vlan add 40\n"

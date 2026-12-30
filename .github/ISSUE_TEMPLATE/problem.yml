@@ -1,0 +1,54 @@
+name: Something does not work
+description: PRISM does something wrong, or does not understand a switch.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everybody can read this.** Please leave out real configurations, addresses, names and passwords, also in
+        pictures.
+
+        Can PRISM change a switch without approval, or show a secret? Then it is a security problem. Please
+        [report it privately](https://github.com/gh0stinthemirr0r/PRISM/security/advisories/new).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what PRISM did instead. If there was a message, add its text.
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: With which switches?
+      options:
+        - The simulated network
+        - Real switches
+        - It has nothing to do with switches
+    validations:
+      required: true
+  - type: textarea
+    id: switch
+    attributes:
+      label: If it was a real switch
+      description: >-
+        The model, the version of its software, the command, and what the switch answered. Replace everything secret in
+        the answer, but keep its form.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version of PRISM
+      description: It is at the bottom of the settings.
+      placeholder: 2.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Lines from the log
+      description: >-
+        If PRISM showed a reference, the log has the details beside the same reference.
+        [Where it is](https://github.com/gh0stinthemirr0r/PRISM/blob/main/docs/OPERATIONS.md#logs). It contains names
+        and addresses of switches, so read the lines before you paste them.
+      render: text

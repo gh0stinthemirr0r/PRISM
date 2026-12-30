@@ -1,0 +1,127 @@
+{
+  "id": "access-layer",
+  "name": "Access layer protection",
+  "version": "2.0",
+  "description": "Stops loops, rogue DHCP servers and VLAN hopping at the port where they start.",
+  "rules": [
+    {
+      "id": "bpdu-guard",
+      "title": "BPDU guard on access ports",
+      "severity": "high",
+      "scope": "port",
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "matches", "pattern": "^spanning-tree bpduguard enable", "label": "spanning-tree bpduguard enable" },
+      "rationale": "Shuts the port if someone plugs in a switch, before it can cause a loop or take over the root.",
+      "fix": ["spanning-tree bpduguard enable"],
+      "references": ["NIST 800-53 SC-5"]
+    },
+    {
+      "id": "portfast",
+      "title": "PortFast on access ports",
+      "severity": "low",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "matches", "pattern": "^spanning-tree portfast( edge| trunk| network)?$", "label": "spanning-tree portfast" },
+      "rationale": "Endpoints get an address without waiting for spanning tree, and a flapping desk port no longer flushes MAC tables.",
+      "fix": ["spanning-tree portfast"],
+      "references": []
+    },
+    {
+      "id": "storm-control",
+      "title": "Broadcast storm control",
+      "severity": "low",
+      "scope": "port",
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "matches", "pattern": "^storm-control broadcast level", "label": "storm-control broadcast level <percent>" },
+      "rationale": "Keeps one faulty network card from flooding the VLAN.",
+      "fix": ["storm-control broadcast level 1.00"],
+      "references": ["NIST 800-53 SC-5"]
+    },
+    {
+      "id": "explicit-mode",
+      "title": "Trunk negotiation is off",
+      "severity": "medium",
+      "scope": "port",
+      "os": ["ios", "ios-xe"],
+      "roles": ["access", "access-voice", "unconfigured"],
+      "check": { "kind": "line", "line": "switchport mode access" },
+      "rationale": "A port left on automatic can be talked into becoming a trunk, which exposes every VLAN.",
+      "fix": ["switchport mode access"],
+      "references": ["NIST 800-53 CM-7"]
+    },
+    {
+      "id": "no-vlan-1",
+      "title": "Access ports are not in VLAN 1",
+      "severity": "medium",
+      "scope": "port",
+      "roles": ["access", "access-voice"],
+      "check": { "kind": "all", "checks": [
+        { "kind": "matches", "pattern": "^switchport access vlan \\d+", "label": "switchport access vlan <id>" },
+        { "kind": "absent", "pattern": "^switchport access vlan 1$" }
+      ] },
+      "rationale": "VLAN 1 carries control traffic and exists on every trunk by default.",
+      "fix": [],
+      "references": ["NIST 800-53 SC-7"]
+    },
+    {
+      "id": "trunk-native-vlan",
+      "title": "Trunks use a dedicated native VLAN",
+      "severity": "medium",
+      "scope": "port",
+      "roles": ["uplink", "trunk", "port-channel"],
+      "when": { "kind": "line", "line": "switchport mode trunk" },
+      "check": { "kind": "all", "checks": [
+        { "kind": "matches", "pattern": "^switchport trunk native vlan \\d+", "label": "switchport trunk native vlan <id>" },
+        { "kind": "absent", "pattern": "^switchport trunk native vlan 1$" }
+      ] },
+      "rationale": "An unused native VLAN defeats double-tagging attacks.",
+      "fix": [],
+      "references": ["NIST 800-53 SC-7"]
+    },
+    {
+      "id": "trunk-allowed-vlans",
+      "title": "Trunks carry only the VLANs they need",
+      "severity": "low",
+      "scope": "port",
+      "roles": ["uplink", "trunk", "port-channel"],
+      "when": { "kind": "line", "line": "switchport mode trunk" },
+      "check": { "kind": "matches", "pattern": "^switchport trunk allowed vlan (\\d|none)", "label": "switchport trunk allowed vlan <list>" },
+      "rationale": "Pruning limits how far a broadcast storm or a compromised VLAN can reach.",
+      "fix": [],
+      "references": []
+    },
+    {
+      "id": "dhcp-snooping",
+      "title": "DHCP snooping is on",
+      "severity": "high",
+      "scope": "device",
+      "check": { "kind": "line", "line": "ip dhcp snooping" },
+      "rationale": "Blocks rogue DHCP servers and builds the binding table that ARP inspection relies on.",
+      "fix": [],
+      "references": ["NIST 800-53 SC-7"]
+    },
+    {
+      "id": "arp-inspection",
+      "title": "ARP inspection is on",
+      "severity": "medium",
+      "scope": "device",
+      "when": { "kind": "line", "line": "ip dhcp snooping" },
+      "check": { "kind": "matches", "pattern": "^ip arp inspection vlan \\S+", "label": "ip arp inspection vlan <list>" },
+      "rationale": "Stops one endpoint from impersonating the gateway to the rest of its VLAN.",
+      "fix": [],
+      "references": ["NIST 800-53 SC-7"]
+    },
+    {
+      "id": "errdisable-recovery",
+      "title": "Err-disabled ports recover by themselves",
+      "severity": "info",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "matches", "pattern": "^errdisable recovery cause", "label": "errdisable recovery cause <reason>" },
+      "rationale": "Without recovery, a transient fault leaves a user offline until someone notices.",
+      "fix": ["errdisable recovery cause bpduguard", "errdisable recovery cause psecure-violation"],
+      "references": []
+    }
+  ]
+}

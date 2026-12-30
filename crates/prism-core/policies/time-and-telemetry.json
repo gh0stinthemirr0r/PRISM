@@ -1,0 +1,118 @@
+{
+  "id": "time-and-telemetry",
+  "name": "Time and telemetry",
+  "version": "2.0",
+  "description": "Logs you can correlate and trust: synchronized clocks, central logging and authenticated monitoring.",
+  "rules": [
+    {
+      "id": "ntp-servers",
+      "title": "At least two NTP servers",
+      "severity": "medium",
+      "scope": "device",
+      "check": { "kind": "matches", "pattern": "^ntp server (vrf \\S+ )?\\S+", "min": 2, "label": "ntp server <address>" },
+      "rationale": "Certificates, logs and 802.1X all depend on the right time, and one server is a single point of failure.",
+      "fix": ["ntp server {{ntp_server}}"],
+      "references": ["NIST 800-53 AU-8"]
+    },
+    {
+      "id": "ntp-authenticate",
+      "title": "NTP is authenticated",
+      "severity": "medium",
+      "scope": "device",
+      "check": { "kind": "all", "checks": [
+        { "kind": "line", "line": "ntp authenticate" },
+        { "kind": "matches", "pattern": "^ntp trusted-key", "label": "ntp trusted-key <id>" }
+      ] },
+      "rationale": "An attacker who controls the clock can make logs useless and expired certificates valid.",
+      "fix": [],
+      "references": ["NIST 800-53 AU-8"]
+    },
+    {
+      "id": "log-timestamps",
+      "title": "Log entries carry a precise time",
+      "severity": "low",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "matches", "pattern": "^service timestamps log datetime.*msec", "label": "service timestamps log datetime msec" },
+      "rationale": "Events from several devices can only be ordered when each one is stamped to the millisecond.",
+      "fix": ["service timestamps log datetime msec localtime show-timezone"],
+      "references": ["NIST 800-53 AU-8"]
+    },
+    {
+      "id": "logging-buffer",
+      "title": "Local log buffer is large enough",
+      "severity": "low",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "number", "prefix": "logging buffered ", "min": 32768 },
+      "rationale": "The default buffer rolls over within minutes during an incident.",
+      "fix": ["logging buffered 64000 informational"],
+      "references": ["NIST 800-53 AU-4"]
+    },
+    {
+      "id": "logging-host",
+      "title": "Logs leave the device",
+      "severity": "high",
+      "scope": "device",
+      "check": { "kind": "matches", "pattern": "^logging (host|server) \\S+", "label": "logging host <address>" },
+      "rationale": "Local logs vanish on reload, and an intruder can clear them.",
+      "fix": ["logging host {{syslog_host}}"],
+      "references": ["NIST 800-53 AU-6"]
+    },
+    {
+      "id": "snmp-v3",
+      "title": "SNMPv3 with encryption",
+      "severity": "high",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "matches", "pattern": "^snmp-server group \\S+ v3 priv", "label": "snmp-server group <name> v3 priv" },
+      "rationale": "SNMP versions 1 and 2c send their community string in clear text.",
+      "fix": [],
+      "references": ["NIST 800-53 SC-8"]
+    },
+    {
+      "id": "snmp-trap-host",
+      "title": "Traps are sent with SNMPv3",
+      "severity": "medium",
+      "scope": "device",
+      "when": { "kind": "matches", "pattern": "^snmp-server host" },
+      "check": { "kind": "all", "checks": [
+        { "kind": "absent", "pattern": "^snmp-server host \\S+ .*version (1|2c)\\b" },
+        { "kind": "absent", "pattern": "^snmp-server host \\S+ (vrf \\S+ )?((informs|traps) )?([^v ]|v[^e ])\\S*( \\S+)*$" }
+      ] },
+      "rationale": "A v2c trap reveals its community string to anyone on the path.",
+      "fix": [],
+      "references": ["NIST 800-53 SC-8"]
+    },
+    {
+      "id": "clock-timezone",
+      "title": "Time zone is set",
+      "severity": "low",
+      "scope": "device",
+      "check": { "kind": "matches", "pattern": "^clock timezone", "label": "clock timezone <name> <offset>" },
+      "rationale": "Mixed time zones make incident timelines error-prone.",
+      "fix": ["clock timezone {{clock_timezone}}"],
+      "references": ["NIST 800-53 AU-8"]
+    },
+    {
+      "id": "snmp-location",
+      "title": "Location is recorded on the device",
+      "severity": "info",
+      "scope": "device",
+      "check": { "kind": "matches", "pattern": "^snmp-server location \\S", "label": "snmp-server location <text>" },
+      "rationale": "Helps whoever is standing in the closet, and every tool that reads SNMP.",
+      "fix": [],
+      "references": []
+    },
+    {
+      "id": "snmp-contact",
+      "title": "Contact is recorded on the device",
+      "severity": "info",
+      "scope": "device",
+      "check": { "kind": "matches", "pattern": "^snmp-server contact \\S", "label": "snmp-server contact <text>" },
+      "rationale": "Shortens the search for an owner when something breaks.",
+      "fix": ["snmp-server contact {{snmp_contact}}"],
+      "references": []
+    }
+  ]
+}

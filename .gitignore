@@ -1,0 +1,25 @@
+# build output
+/target/
+node_modules/
+/ui/.svelte-kit/
+/ui/build/
+/apps/desktop/gen/
+/e2e/test-results/
+/e2e/playwright-report/
+*.tsbuildinfo
+
+# local data and secrets
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+/.prism-data/
+
+# editors and systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

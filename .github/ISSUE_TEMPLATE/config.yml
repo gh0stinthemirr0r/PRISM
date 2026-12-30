@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A security problem
+    url: https://github.com/gh0stinthemirr0r/PRISM/security/advisories/new
+    about: Please report it privately, not in an issue.
+  - name: Installing, backups and common problems
+    url: https://github.com/gh0stinthemirr0r/PRISM/blob/main/docs/OPERATIONS.md
+    about: The answer may be here already.

@@ -1,0 +1,161 @@
+{
+  "id": "device-hardening",
+  "name": "Device hardening",
+  "version": "2.0",
+  "description": "Management-plane basics every switch should meet: encrypted access, central authentication, sensible timeouts and logging.",
+  "rules": [
+    {
+      "id": "ssh-v2",
+      "title": "SSH version 2 only",
+      "severity": "high",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "line", "line": "ip ssh version 2" },
+      "rationale": "Without this line the device may still accept SSH version 1, which is broken.",
+      "fix": ["ip ssh version 2"],
+      "references": ["NIST 800-53 AC-17"]
+    },
+    {
+      "id": "vty-no-telnet",
+      "title": "No Telnet on VTY lines",
+      "severity": "critical",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "when": { "kind": "matches", "pattern": "^line vty" },
+      "check": { "kind": "sections", "header": "^line vty", "check": { "kind": "all", "checks": [
+        { "kind": "matches", "pattern": "^transport input (ssh|none)$", "label": "transport input ssh" },
+        { "kind": "absent", "pattern": "^transport input .*(telnet|all)" }
+      ] } },
+      "rationale": "Telnet sends the administrator's password across the network in clear text.",
+      "fix": ["transport input ssh"],
+      "references": ["NIST 800-53 AC-17", "NIST 800-53 SC-8"]
+    },
+    {
+      "id": "nxos-no-telnet",
+      "title": "Telnet server is off",
+      "severity": "critical",
+      "scope": "device",
+      "os": ["nx-os"],
+      "check": { "kind": "absent", "pattern": "^feature telnet$" },
+      "rationale": "Telnet sends the administrator's password across the network in clear text.",
+      "fix": ["no feature telnet"],
+      "references": ["NIST 800-53 AC-17", "NIST 800-53 SC-8"]
+    },
+    {
+      "id": "vty-timeout",
+      "title": "Idle sessions are closed",
+      "severity": "medium",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "when": { "kind": "matches", "pattern": "^line vty" },
+      "check": { "kind": "sections", "header": "^line vty", "check": { "kind": "number", "prefix": "exec-timeout ", "min": 1, "max": 15, "default": 10 } },
+      "rationale": "An abandoned session is an open door, and enough of them lock administrators out.",
+      "fix": ["exec-timeout 10 0"],
+      "references": ["NIST 800-53 AC-12"]
+    },
+    {
+      "id": "nxos-vty-timeout",
+      "title": "Idle sessions are closed",
+      "severity": "medium",
+      "scope": "device",
+      "os": ["nx-os"],
+      "when": { "kind": "matches", "pattern": "^line vty" },
+      "check": { "kind": "sections", "header": "^line vty", "check": { "kind": "number", "prefix": "exec-timeout ", "min": 1, "max": 15, "default": 0 } },
+      "rationale": "An abandoned session is an open door, and enough of them lock administrators out.",
+      "fix": ["exec-timeout 10"],
+      "references": ["NIST 800-53 AC-12"]
+    },
+    {
+      "id": "vty-access-class",
+      "title": "Management access is limited by source",
+      "severity": "medium",
+      "scope": "device",
+      "when": { "kind": "matches", "pattern": "^line vty" },
+      "check": { "kind": "sections", "header": "^line vty", "check": { "kind": "matches", "pattern": "^(ip )?access-class \\S+ in", "label": "access-class <acl> in" } },
+      "rationale": "Only management networks should be able to reach a login prompt.",
+      "fix": [],
+      "references": ["NIST 800-53 SC-7"]
+    },
+    {
+      "id": "aaa-new-model",
+      "title": "Central authentication is on",
+      "severity": "high",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "line", "line": "aaa new-model" },
+      "rationale": "Without AAA there is no per-person login, authorization or accounting.",
+      "fix": [],
+      "references": ["NIST 800-53 AC-2", "NIST 800-53 IA-2"]
+    },
+    {
+      "id": "enable-secret",
+      "title": "Enable password is stored as a secret",
+      "severity": "critical",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "all", "checks": [
+        { "kind": "matches", "pattern": "^enable (algorithm-type \\S+ )?secret", "label": "enable secret" },
+        { "kind": "absent", "pattern": "^enable password" }
+      ] },
+      "rationale": "An enable password is stored in clear text or in a form that can be reversed.",
+      "fix": [],
+      "references": ["NIST 800-53 IA-5"]
+    },
+    {
+      "id": "password-encryption",
+      "title": "Passwords are not shown in clear text",
+      "severity": "high",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "line", "line": "service password-encryption" },
+      "rationale": "Hides line and key-chain passwords from anyone reading the configuration. It is obfuscation, not strong encryption.",
+      "fix": ["service password-encryption"],
+      "references": ["NIST 800-53 IA-5"]
+    },
+    {
+      "id": "no-source-route",
+      "title": "IP source routing is off",
+      "severity": "medium",
+      "scope": "device",
+      "check": { "kind": "line", "line": "no ip source-route" },
+      "rationale": "Source routing lets a sender choose a path around your controls.",
+      "fix": ["no ip source-route"],
+      "references": ["NIST 800-53 CM-7"]
+    },
+    {
+      "id": "tcp-keepalives",
+      "title": "TCP keepalives are on",
+      "severity": "low",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "all", "checks": [
+        { "kind": "line", "line": "service tcp-keepalives-in" },
+        { "kind": "line", "line": "service tcp-keepalives-out" }
+      ] },
+      "rationale": "Clears sessions left behind by a dropped connection before they use up the VTY lines.",
+      "fix": ["service tcp-keepalives-in", "service tcp-keepalives-out"],
+      "references": []
+    },
+    {
+      "id": "login-banner",
+      "title": "Login banner is set",
+      "severity": "medium",
+      "scope": "device",
+      "check": { "kind": "matches", "pattern": "^banner (login|motd)", "label": "banner login" },
+      "rationale": "Many jurisdictions expect a notice before access can be treated as unauthorized.",
+      "fix": ["banner login ~{{banner_text}}~"],
+      "references": ["NIST 800-53 AC-8"]
+    },
+    {
+      "id": "login-throttle",
+      "title": "Repeated login failures are throttled",
+      "severity": "low",
+      "scope": "device",
+      "os": ["ios", "ios-xe"],
+      "check": { "kind": "matches", "pattern": "^login block-for", "label": "login block-for <seconds> attempts <n> within <seconds>" },
+      "rationale": "Slows down password guessing against the management plane.",
+      "fix": ["login block-for 60 attempts 5 within 60"],
+      "references": ["NIST 800-53 AC-7"]
+    }
+  ]
+}

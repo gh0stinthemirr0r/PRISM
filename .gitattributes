@@ -1,0 +1,16 @@
+# The same line endings on every computer. The format checks insist on them.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.icns binary
+*.ttf binary
+*.otf binary
+*.woff2 binary
+*.docx binary
+
+# Generated from the engine with `npm run types`
+ui/src/lib/api/types.ts linguist-generated
