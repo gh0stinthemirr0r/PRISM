@@ -4161,7 +4161,7 @@ dependencies = [
 
 [[package]]
 name = "prism-cli"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "anyhow",
  "axum",
@@ -4190,7 +4190,7 @@ dependencies = [
 
 [[package]]
 name = "prism-core"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "hex",
  "jiff",
@@ -4207,7 +4207,7 @@ dependencies = [
 
 [[package]]
 name = "prism-desktop"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "base64 0.23.1",
  "prism-core",
@@ -4229,7 +4229,7 @@ dependencies = [
 
 [[package]]
 name = "prism-engine"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -4271,7 +4271,7 @@ dependencies = [
 
 [[package]]
 name = "prism-lab"
-version = "2.0.1"
+version = "2.0.2"
 dependencies = [
  "anyhow",
  "axum",

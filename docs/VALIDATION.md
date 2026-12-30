@@ -8,7 +8,7 @@ repeats it on a clean computer of GitHub, except for the planted faults and what
 
 ## What was checked
 
-On 2026-12-29, with version 2.0.1:
+On 2026-12-29, with version 2.0.2:
 
 | What | Result |
 | --- | --- |

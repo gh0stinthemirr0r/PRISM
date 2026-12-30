@@ -6,15 +6,15 @@ Installing, the data folder, backups, logs, and what to do when something does n
 
 | File | For |
 | --- | --- |
-| `PRISM_2.0.1_x64-setup.exe` | One person. Needs no administrator |
-| `PRISM_2.0.1_x64_en-US.msi` | Distribution to many computers, for example with Intune |
+| `PRISM_2.0.2_x64-setup.exe` | One person. Needs no administrator |
+| `PRISM_2.0.2_x64_en-US.msi` | Distribution to many computers, for example with Intune |
 
 Both are on the page of the [latest release](https://github.com/gh0stinthemirr0r/PRISM/releases/latest). They are not
 signed yet, so Windows asks before it runs them. If *Smart App Control* is on, it refuses, and knows no exception for a
 single program. PRISM uses the WebView2 that is part of Windows 11; the installer adds it where it is missing.
 
 Two more files come with them. `SHA256SUMS.txt` tells whether an installer is complete and unchanged, as long as you
-got the sum another way than the installer: `Get-FileHash PRISM_2.0.1_x64-setup.exe`. `prism.cdx.json` lists every
+got the sum another way than the installer: `Get-FileHash PRISM_2.0.2_x64-setup.exe`. `prism.cdx.json` lists every
 component PRISM is made of, in the format CycloneDX, for tools that look for known vulnerabilities. The licenses of
 these components are in `THIRD-PARTY-NOTICES.txt` in the folder of the app.
 

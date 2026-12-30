@@ -1,6 +1,6 @@
 # Compliance with the engineering standards
 
-**Assessed:** 2026-12-29, version 2.0.1. **Against:** the [engineering standards](ENGINEERING_STANDARDS.md) of PRISM.
+**Assessed:** 2026-12-29, version 2.0.2. **Against:** the [engineering standards](ENGINEERING_STANDARDS.md) of PRISM.
 
 *Compliant* means that everything the standards ask for is there and was checked. *Partial* means that a real control
 exists and something is missing, which is named. Whatever is missing against a MUST has an [exception](#exceptions)
@@ -58,8 +58,8 @@ The owner of all of them is the maintainer of PRISM.
 - **Impact:** Windows warns, and nobody can tell from the file who made it. Corrections arrive only when somebody
   installs them.
 - **Meanwhile:** Checksums, and the list of components for tools that look for vulnerabilities. The owner decided on
-  2026-12-29 to publish 2.0.0 without a signature, and 2.0.1 on the same day. There is no certificate yet. The releases
-  and the README say so.
+  2026-12-29 to publish 2.0.0 without a signature, and 2.0.1 and 2.0.2 on the same day. There is no certificate yet.
+  The releases and the README say so.
 - **Look again when:** The next version is released.
 - **Ends when:** The pipeline builds, signs and attests the installers, and an update is checked against a key
   before it is installed.

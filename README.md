@@ -27,14 +27,14 @@ PRISM runs on Windows 11 with a 64-bit Intel or AMD processor. Download one of t
 
 | File | For |
 | --- | --- |
-| `PRISM_2.0.1_x64-setup.exe` | One person. Needs no administrator |
-| `PRISM_2.0.1_x64_en-US.msi` | Distribution to many computers, for example with Intune |
+| `PRISM_2.0.2_x64-setup.exe` | One person. Needs no administrator |
+| `PRISM_2.0.2_x64_en-US.msi` | Distribution to many computers, for example with Intune |
 
 The installers are not signed, so Windows warns before it runs them, and refuses if *Smart App Control* is on. First
 make sure that you have the file from the release. This has to print the same sum as `SHA256SUMS.txt` there:
 
 ```powershell
-Get-FileHash PRISM_2.0.1_x64-setup.exe
+Get-FileHash PRISM_2.0.2_x64-setup.exe
 ```
 
 To update later, close PRISM and run the new setup. Your data stays.
