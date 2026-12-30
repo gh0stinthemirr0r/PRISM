@@ -40,7 +40,7 @@ regex = "1"
 reqwest = { version = "0.13", default-features = false, features = ["json", "rustls-no-provider", "http2"] }
 rusqlite = { version = "0.44", features = ["bundled", "jiff"] }
 rfd = { version = "0.18", default-features = false }
-russh = "0.66"
+russh = "0.67"
 rpassword = "7"
 rust_xlsxwriter = "0.107"
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12", "prefer-post-quantum"] }
