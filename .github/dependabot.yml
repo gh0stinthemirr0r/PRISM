@@ -27,6 +27,13 @@ updates:
     groups:
       small:
         update-types: [minor, patch]
+    ignore:
+      # The types have to fit the version of Node.js that the pipeline uses.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # typescript-eslint does not understand TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

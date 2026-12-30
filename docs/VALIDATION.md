@@ -3,7 +3,8 @@
 What was checked, how fast PRISM is, what nobody has tried yet, and how to begin on real switches.
 
 **The most important sentence first:** PRISM has never talked to a real Cisco switch or a real Catalyst Center. All of
-this was done against simulated ones, on one computer with Windows 11.
+this was done against simulated ones, on one computer with Windows 11. The [pipeline](../.github/workflows/quality.yml)
+repeats it on a clean computer of GitHub, except for the planted faults and what was done by hand.
 
 ## What was checked
 
@@ -82,7 +83,6 @@ explain. So the likely mistake is a change that is put back although it worked.
 - Installing with the `.msi`. It was only unpacked, and the programs in it started. The setup installs, starts and
   uninstalls PRISM, but nobody has tried it on another computer than the one that built it.
 - A screen reader. The automatic checks and the keyboard were tried.
-- The [pipeline](../.github/workflows/quality.yml) on GitHub. Its steps were carried out by hand.
 - A review by another person.
 
 The [exceptions](STANDARDS-COMPLIANCE.md#exceptions) say what follows from this, and when each of them ends.

@@ -6,20 +6,21 @@ end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-[*.{js,ts,svelte,css}]
+[*.{js,mjs,ts,svelte,css,html,json}]
 indent_style = tab
 
-[*.{json,jsonc,md,yml,yaml,toml,mjs}]
+[*.{md,yml,yaml,sql}]
 indent_style = space
 indent_size = 2
 
-[*.rs]
+[*.{rs,toml}]
 indent_style = space
 indent_size = 4
 
-[*.ps1]
+# Written by a program, or easier to read this way.
+[{crates/prism-core/policies/*.json,ui/src/lib/api/types.ts}]
 indent_style = space
-indent_size = 4
+indent_size = 2
 
 [*.{png,jpg,jpeg,gif,ico,icns,ttf,otf,woff2,docx}]
 trim_trailing_whitespace = false

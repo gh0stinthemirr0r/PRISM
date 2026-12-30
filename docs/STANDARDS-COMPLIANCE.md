@@ -24,7 +24,7 @@ with an owner and an end.
 | Identity of controllers and switches | Compliant | Certificates are checked against the computer, one authority, or one fingerprint that a person confirms every year. Each decision is in the audit log. Host keys of switches are remembered | – |
 | Observability | Partial | Log with levels, kept for two weeks. Every job has an outcome for each switch. Audit log. References from the screen to the log | No metrics, no traces, no package for support. PRISM runs on one desktop and has nobody to send them to |
 | Depth of tests | Partial | Unit tests, properties over generated configurations, the real engine against a simulated network over SSH and HTTPS, the built program, a browser with accessibility checks, planted faults | EX-004, EX-006 |
-| Supply chain | Partial | Lock files. Actions pinned to a commit. Licenses, origins and known vulnerabilities checked for both languages, also every week. A CycloneDX list of components and the texts of their licenses come with every build | EX-005, EX-007. No search for secrets in commits: GitHub offers it in the settings of the repository |
+| Supply chain | Partial | Lock files. Actions pinned to a commit. Licenses, origins and known vulnerabilities checked for both languages, also every week. A CycloneDX list of components and the texts of their licenses come with every build. GitHub looks for secrets in everything that is pushed | EX-005, EX-007 |
 | Cryptography and agility | Compliant | [CRYPTOGRAPHY.md](CRYPTOGRAPHY.md): an inventory, a version in everything that is encrypted or signed, hybrids with ML-KEM offered for SSH and TLS | EX-002 |
 | Backup and restore | Compliant | One encrypted file, read back before it counts. Damaged, shortened and edited ones are refused. A restore can be tried without touching the data ([OPERATIONS.md](OPERATIONS.md#backups)). An update copies the data before it changes their form | – |
 | Release | Partial | Optimized, without debug information, checksums, installers for one person and for many computers | EX-005 |
@@ -71,13 +71,13 @@ The owner of all of them is the maintainer of PRISM.
 - **Look again when:** Somebody needs another system.
 - **Ends when:** The pipeline runs all tests there, and the desktop app was used there by hand.
 
-### EX-007: The pipeline has never run
+### EX-007: `main` accepts what the pipeline has not checked
 
-- **Impact:** All of its steps were carried out by hand on one computer, but not on GitHub. A mistake in the workflow
-  itself would show only there.
+- **Impact:** The pipeline ran on GitHub for the first time on 2026-12-29, and passed. But it runs after a push to
+  `main`, and nothing stops one that breaks something.
 - **Meanwhile:** The commands in [DEVELOPMENT.md](DEVELOPMENT.md#before-you-hand-something-over) before every change.
-- **Look again when:** The code is pushed.
-- **Ends when:** It has passed once, and `main` accepts nothing that has not passed.
+- **Look again when:** A second person works on PRISM.
+- **Ends when:** `main` accepts only what has passed.
 
 ### EX-008: The source files of the standards were not at hand
 

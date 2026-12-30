@@ -167,21 +167,18 @@ problems [privately](SECURITY.md).
 
 ## How it is built
 
-```mermaid
-flowchart LR
-    ui["<b>ui</b><br>interface, Svelte"]
-    desktop["<b>apps/desktop</b><br>window, Tauri"]
-    cli["<b>prism-cli</b><br>command line, browser"]
-    engine["<b>prism-engine</b><br>SSH, storage, vault,<br>jobs, changes, log"]
-    core["<b>prism-core</b><br>parsing, policies,<br>plans, search"]
-    lab["<b>prism-lab</b><br>simulated network"]
-    real["your switches and<br>Catalyst Center"]
-    ui --> desktop --> engine
-    ui --> cli --> engine
-    engine --> core
-    engine -- "SSH, HTTPS" --> real
-    engine -- "SSH, HTTPS" --> lab
+```text
+                ┌─► apps/desktop ─┐                          ┌─► your switches,
+ ui ────────────┤   in a window   ├─► prism-engine ──────────┤   Catalyst Center
+ the interface  └─► prism-cli ────┘   storage, vault, jobs,  └─► prism-lab,
+                    in a browser      changes, audit log         the simulated network
+                                              │
+                                              ▼
+                                      prism-core
+                                      parsing, policies, plans, search
 ```
+
+The engine talks to the simulated network exactly as it talks to yours: over SSH and HTTPS.
 
 | Folder | What is in it |
 | --- | --- |
