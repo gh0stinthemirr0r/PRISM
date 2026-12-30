@@ -13,6 +13,7 @@ use prism_engine::error::Code;
 use prism_engine::estate::Search;
 use prism_engine::inventory::{DeviceInput, Overlap, SourceInput};
 use prism_engine::jobs::JobState;
+use std::process::Command;
 
 impl Bench {
     /// The simulated switch's own view of itself.
@@ -82,6 +83,42 @@ async fn a_change_is_made_verified_saved_and_can_be_taken_back() {
     let forged = evidence.replacen("shutdown", "no shutdown", 1);
     assert!(!verify_evidence(&forged).expect("readable").trustworthy());
     assert!(b.engine.audit.verify().expect("audit").intact);
+}
+
+/// On an evening in America it is tomorrow already in UTC. A process has only one time zone, so
+/// this test starts itself once for each of two places. Whatever time it is, the date in one of
+/// them is not the one in UTC.
+#[tokio::test(flavor = "multi_thread")]
+async fn people_read_the_date_on_their_own_clock() {
+    let Ok(ahead) = std::env::var("PRISM_TEST_HOURS_AHEAD") else {
+        for (zone, ahead) in [("Etc/GMT+12", "-12"), ("Pacific/Kiritimati", "14")] {
+            let run = Command::new(std::env::current_exe().expect("this program"))
+                .args(["--exact", "change::people_read_the_date_on_their_own_clock"])
+                .envs([("TZ", zone), ("PRISM_TEST_HOURS_AHEAD", ahead)])
+                .output()
+                .expect("started");
+            let said = String::from_utf8_lossy(&run.stdout);
+            assert!(run.status.success() && said.contains("1 passed"), "{zone}: {said}");
+        }
+        return;
+    };
+    let ahead = time::hours(ahead.parse().expect("hours"));
+    let date = || (Moment::now() + ahead).day();
+    let b = Bench::with(&["HQ-ASW01"]).await;
+    let ready = PlanInput {
+        query: Some("device:HQ-ASW01 reclaim:ready".into()),
+        ..input("Reclaim HQ", park())
+    };
+    let before = date();
+    let plan = b.engine.create_plan(&ready).expect("plan");
+    b.engine.record_metrics().expect("measured");
+    // Midnight may have passed in between.
+    let dates = [before, date()];
+    let commands = plan.body.devices[0].plan.commands.join("\n");
+    let parked = dates.map(|d| format!(" description PARKED {d} CHG1"));
+    assert!(parked.iter().any(|p| commands.contains(p)), "{parked:?} in:\n{commands}");
+    let measured = b.engine.trend("", "used", 7).expect("trend").pop().expect("a value").day;
+    assert!(dates.contains(&measured), "measured on {measured}, and it is {dates:?}");
 }
 
 /// Switches rarely show a line the way it was typed. They leave out defaults, put lists

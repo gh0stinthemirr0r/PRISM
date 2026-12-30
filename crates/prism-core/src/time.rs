@@ -45,6 +45,11 @@ impl Moment {
         self.in_zone(TimeZone::UTC).date()
     }
 
+    /// The day by the clock of this computer. Where people read a date, it is this one.
+    pub fn local_day(self) -> Day {
+        self.in_zone(TimeZone::system()).date()
+    }
+
     /// In UTC, in a format of `strftime`.
     pub fn utc(self, format: &str) -> String {
         self.0.strftime(format).to_string()

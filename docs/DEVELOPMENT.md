@@ -120,7 +120,8 @@ away and what is a default. Add a test with a similar line that means something 
    it.
 2. Run [everything above](#before-you-hand-something-over) and the planted faults. Write into
    [VALIDATION.md](VALIDATION.md) what was checked.
-3. `npm run bundle`. Unpack an installer, start the program in it, and look at its version.
+3. `npm run bundle`. Install the last release, then the new setup over it. Start PRISM, look at its version, and
+   uninstall it.
 4. Push, and wait for the checks on GitHub.
 5. Create the release, with a tag like `v2.0.0`. Add the installers, `SHA256SUMS.txt` and `prism.cdx.json` from
    `target/release/bundle`. Say what is new, what does not work, and whether the installers are signed.

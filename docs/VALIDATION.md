@@ -8,11 +8,11 @@ repeats it on a clean computer of GitHub, except for the planted faults and what
 
 ## What was checked
 
-On 2026-12-29, with version 2.0.0:
+On 2026-12-29, with version 2.0.1:
 
 | What | Result |
 | --- | --- |
-| Rust tests: core, simulated network, engine, command line, desktop app | 278 passed |
+| Rust tests: core, simulated network, engine, command line, desktop app | 279 passed |
 | Unit tests of the interface | 49 passed |
 | Browser tests: what people do, and every page in both themes and two widths | 75 passed |
 | Faults planted in the safety rules | 83 of 83 noticed |
@@ -80,8 +80,8 @@ explain. So the likely mistake is a change that is put back although it worked.
 - Real switches, a real Catalyst Center, and their speed and their moods.
 - More than 24 simulated switches for longer than a few hours, or real schedules over weeks.
 - macOS and Linux.
-- Installing with the `.msi`. It was only unpacked, and the programs in it started. The setup installs, starts and
-  uninstalls PRISM, but nobody has tried it on another computer than the one that built it.
+- Installing with the `.msi`. It was only unpacked, and the programs in it started. The setup installs PRISM, brings
+  version 2.0.0 up to date and uninstalls it, but nobody has tried it on another computer than the one that built it.
 - A screen reader. The automatic checks and the keyboard were tried.
 - A review by another person.
 

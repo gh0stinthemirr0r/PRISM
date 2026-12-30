@@ -405,7 +405,7 @@ impl Engine {
 
     /// Daily values of one metric. `scope` is a site, or empty for everything.
     pub fn trend(&self, scope: &str, name: &str, days: u32) -> Result<Vec<TrendPoint>> {
-        let from = Moment::now().day() - time::days(days.into());
+        let from = Moment::now().local_day() - time::days(days.into());
         self.store.with(|c| {
             let mut q = c.prepare_cached(
                 "SELECT day, value, simulated FROM metrics WHERE scope = ?1 AND name = ?2 AND day >= ?3 ORDER BY day",

@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { copyFileSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,6 +25,15 @@ if (!npm) {
 	process.exit(1);
 }
 
+// A program names the files it was made of when it crashes. In whose home folder they were is
+// nobody else's business.
+const home = homedir();
+const given = process.env.CARGO_ENCODED_RUSTFLAGS?.split('\x1f') ?? process.env.RUSTFLAGS?.split(' ') ?? [];
+const flags = [...given.filter(Boolean), `--remap-path-prefix=${home}=~`];
+process.env.CARGO_ENCODED_RUSTFLAGS = flags.join('\x1f');
+// The same for libraries in C. Microsoft's compiler takes options from here.
+if (windows) process.env.CL = `/d1trimfile:"${home}" ${process.env.CL ?? ''}`.trim();
+
 rmSync(bundle, { recursive: true, force: true });
 run('node', [npm, 'run', 'build']);
 run('cargo', ['build', '--release', '--locked', '-p', 'prism-cli']);
@@ -43,3 +53,6 @@ const sums = made.sort().map((path) => {
 });
 writeFileSync(join(bundle, 'SHA256SUMS.txt'), sums.join(''));
 console.log(sums.join(''));
+for (const name of ['prism', 'prism-desktop'].map((n) => (windows ? `${n}.exe` : n))) {
+	if (readFileSync(join(release, name)).includes(home)) console.warn(`${name} names the folder ${home}.`);
+}

@@ -610,7 +610,7 @@ impl Engine {
             .hint("Split it by site, or raise the limit in Settings."));
         }
         let now = Moment::now();
-        let today = now.utc("%Y-%m-%d");
+        let today = now.local_day().to_string();
         let stale = time::hours(settings.guard.stale_after_hours.into());
 
         let mut devices = Vec::new();

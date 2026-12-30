@@ -95,6 +95,11 @@ function prepare(faults) {
 /** Where the programs with the tests are, by the name they have in faults.txt. */
 function build() {
 	const args = ['test', '--no-run', '--locked', '-p', 'prism-core', '-p', 'prism-engine'];
+	// Cargo does not tell the packages here from the real ones, only from those with other settings.
+	// With the same ones, the next `cargo test` would run these programs, whatever changed since.
+	for (const name of ['core', 'engine', 'lab']) {
+		args.push('--config', `profile.dev.package.prism-${name}.debug=false`);
+	}
 	const { status, stdout } = spawnSync('cargo', [...args, '--message-format=json-render-diagnostics'], {
 		cwd: copy,
 		env: { ...process.env, CARGO_TARGET_DIR: join(root, 'target') },

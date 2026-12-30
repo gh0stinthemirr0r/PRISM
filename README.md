@@ -27,15 +27,17 @@ PRISM runs on Windows 11 with a 64-bit Intel or AMD processor. Download one of t
 
 | File | For |
 | --- | --- |
-| `PRISM_2.0.0_x64-setup.exe` | One person. Needs no administrator |
-| `PRISM_2.0.0_x64_en-US.msi` | Distribution to many computers, for example with Intune |
+| `PRISM_2.0.1_x64-setup.exe` | One person. Needs no administrator |
+| `PRISM_2.0.1_x64_en-US.msi` | Distribution to many computers, for example with Intune |
 
 The installers are not signed, so Windows warns before it runs them, and refuses if *Smart App Control* is on. First
 make sure that you have the file from the release. This has to print the same sum as `SHA256SUMS.txt` there:
 
 ```powershell
-Get-FileHash PRISM_2.0.0_x64-setup.exe
+Get-FileHash PRISM_2.0.1_x64-setup.exe
 ```
+
+To update later, close PRISM and run the new setup. Your data stays.
 
 The first page of PRISM offers three ways to begin:
 
@@ -192,7 +194,7 @@ The engine talks to the simulated network exactly as it talks to yours: over SSH
 Two rules hold everywhere. *Unknown is not the same as no*: what a switch did not say stays unknown, and is never taken
 as proof. *Nothing is claimed that does not work*: a page only shows what the engine can do.
 
-278 Rust tests, 49 tests of the interface and 75 tests in a browser check that. For each of 83 safety rules, a test
+279 Rust tests, 49 tests of the interface and 75 tests in a browser check that. For each of 83 safety rules, a test
 notices when it is switched off. On a fast laptop, PRISM reads 500 simulated switches with 45,876 ports in 7 seconds.
 [Validation](docs/VALIDATION.md) has the details, and what nobody has tried.
 

@@ -413,7 +413,7 @@ impl Engine {
                 && read * 4 >= estate.devices.len() * 3;
             (estate.overview(&self.policy(), &self.settings(), Moment::now()), invent)
         };
-        let today = Moment::now().day();
+        let today = Moment::now().local_day();
         let share =
             |part: u32, whole: u32| (whole > 0).then(|| f64::from(part) / f64::from(whole) * 100.0);
         let count = |name: &str| overview.identity.get(name).copied().unwrap_or(0);
