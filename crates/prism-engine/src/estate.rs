@@ -1016,7 +1016,7 @@ impl Estate {
                 "score" => SortKey::number(row.score),
                 "ports" => SortKey::Number(row.ports as f64),
                 "used" => {
-                    SortKey::number((row.ports > 0).then(|| row.used as f64 / row.ports as f64))
+                    SortKey::number((row.ports > 0).then_some(row.used as f64 / row.ports as f64))
                 }
                 "reclaimable" => SortKey::Number(row.reclaimable as f64),
                 "uptime" => SortKey::number(row.uptime_days),

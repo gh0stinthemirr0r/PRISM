@@ -364,18 +364,17 @@ impl Connection {
         limit: Duration,
     ) -> Result<Self> {
         let stream = dial(endpoint, limit).await?;
-        let config = Arc::new(client::Config {
-            client_id: russh::SshId::Standard(Cow::Borrowed("SSH-2.0-PRISM")),
-            preferred: tier.preferred(),
-            inactivity_timeout: None,
-            keepalive_interval: Some(Duration::from_secs(20)),
-            keepalive_max: 3,
-            nodelay: true,
-            // Cisco refuses a request for more than 4096 bits, and an old switch takes long
-            // even for that.
-            gex: GexParams::new(2048, 2048, 4096).map_err(Error::internal)?,
-            ..Default::default()
-        });
+        let mut config = client::Config::default();
+        config.client_id = russh::SshId::Standard(Cow::Borrowed("SSH-2.0-PRISM"));
+        config.preferred = tier.preferred();
+        config.inactivity_timeout = None;
+        config.keepalive_interval = Some(Duration::from_secs(20));
+        config.keepalive_max = 3;
+        config.nodelay = true;
+        // Cisco refuses a request for more than 4096 bits, and an old switch takes long
+        // even for that.
+        config.gex = GexParams::new(2048, 2048, 4096).map_err(Error::internal)?;
+        let config = Arc::new(config);
         let seen = Arc::new(Mutex::new(Handshake::default()));
         let handler = Handler { keys, endpoint: endpoint.to_string(), seen: seen.clone() };
         let handshake = timeout(limit, client::connect_stream(config, stream, handler))

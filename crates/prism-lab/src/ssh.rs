@@ -84,17 +84,16 @@ pub async fn serve(
     if device.spec.fault != Fault::NeedsEnable {
         methods.push(MethodKind::Password);
     }
-    let config = Arc::new(server::Config {
-        methods,
-        keys: vec![key],
-        preferred: algorithms(&device),
-        auth_rejection_time: Duration::from_millis(250),
-        auth_rejection_time_initial: Some(Duration::ZERO),
-        max_auth_attempts: 3,
-        inactivity_timeout: Some(Duration::from_secs(1800)),
-        nodelay: true,
-        ..Default::default()
-    });
+    let mut config = server::Config::default();
+    config.methods = methods;
+    config.keys = vec![key];
+    config.preferred = algorithms(&device);
+    config.auth_rejection_time = Duration::from_millis(250);
+    config.auth_rejection_time_initial = Some(Duration::ZERO);
+    config.max_auth_attempts = 3;
+    config.inactivity_timeout = Some(Duration::from_secs(1800));
+    config.nodelay = true;
+    let config = Arc::new(config);
     let lines = Arc::new(AtomicUsize::new(0));
     tokio::spawn(async move {
         loop {

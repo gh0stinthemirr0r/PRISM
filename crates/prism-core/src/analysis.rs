@@ -615,7 +615,7 @@ pub fn forecast(points: &[(f64, f64)]) -> Option<Forecast> {
     let syy: f64 = points.iter().map(|p| (p.1 - my).powi(2)).sum();
     let slope = sxy / sxx;
     let now = my + slope * (last - mx);
-    let days_to_90 = (slope > 1e-6 && now < 90.0).then(|| (90.0 - now) / slope);
+    let days_to_90 = (slope > 1e-6 && now < 90.0).then_some((90.0 - now) / slope);
     Some(Forecast {
         per_month: slope * 30.0,
         days_to_90: days_to_90.filter(|d| *d <= 3650.0),

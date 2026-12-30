@@ -623,7 +623,7 @@ pub fn score(outcomes: impl IntoIterator<Item = (Severity, Outcome)>) -> Option<
             _ => {}
         }
     }
-    (total > 0.0).then(|| won / total * 100.0)
+    (total > 0.0).then_some(won / total * 100.0)
 }
 
 // ─────────────────────────────── built-in packs ─────────────────────────────

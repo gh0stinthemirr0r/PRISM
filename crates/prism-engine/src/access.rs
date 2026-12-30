@@ -117,10 +117,9 @@ async fn ssh(host: &str, port: u16, service: &str) -> AccessPath {
     }
     // See what is agreed on when only current algorithms are offered.
     let kex = Arc::new(Mutex::new(None));
-    let config = Arc::new(client::Config {
-        preferred: crate::ssh::Algorithms::Modern.preferred(),
-        ..Default::default()
-    });
+    let mut config = client::Config::default();
+    config.preferred = crate::ssh::Algorithms::Modern.preferred();
+    let config = Arc::new(config);
     let modern = timeout(LIMIT, client::connect(config, (host, port), Peek(kex.clone()))).await;
     let agreed = kex.lock().unwrap_or_else(PoisonError::into_inner).take();
     match (modern, agreed) {

@@ -112,4 +112,4 @@ The owner of all of them is the maintainer of PRISM.
 | --- | --- |
 | EX-001, warnings were not treated as errors | Closed on 2026-12-29. There are none, and the checks fail with the first |
 | EX-003, the layout of a Word document was not inspected | Closed on 2026-12-29. Taken up by EX-008 |
-| EX-011, the compiler was not pinned | Closed on 2026-12-29. `rust-toolchain.toml` names the one that built 2.0.0, and Dependabot raises it |
+| EX-011, the compiler was not pinned | Closed on 2026-12-29. `rust-toolchain.toml` names it, and Dependabot raises it |
